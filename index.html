@@ -43,7 +43,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc2);outline-offse
 .hero h1{margin:0;font-size:clamp(28px,4vw,42px);font-weight:700;background:linear-gradient(180deg,#fff,var(--silver));-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero p{margin:6px 0 0;color:var(--acc2);font-size:16px}
 .hero .wl{color:var(--mu);font-size:14px;margin-top:4px}
-.tl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.tl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .tl.two{grid-template-columns:repeat(2,minmax(0,1fr));max-width:820px;margin:0 auto}
 .tl button{all:unset;cursor:pointer;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:32px 18px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;transition:transform .2s,border-color .2s,box-shadow .2s;animation:up .5s backwards}
 .tl button:hover{transform:translateY(-4px);border-color:var(--acc);box-shadow:0 14px 40px rgba(43,140,255,.2)}
@@ -65,7 +65,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc2);outline-offse
 .fg label{display:block;font-size:13px;color:var(--mu);margin-bottom:5px}
 .auto{font-size:11px;color:var(--acc2);margin-right:6px}
 input,select,textarea{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--tx);font-family:inherit;font-size:14px;transition:border-color .15s,box-shadow .15s}
-input[type=date]{color-scheme:dark}
+input[type=date],input[type=time]{color-scheme:dark}
 textarea{min-height:84px;resize:vertical}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(43,140,255,.15)}
 .bad{border-color:#ff5c5c!important}
@@ -101,12 +101,74 @@ const LOGO='<img src="logo.png" alt="شعار الميكانيك" onerror="this.
 const SITE="كراج الميكانيك",SRV="سيرفر العامرية";
 const CREDIT="Created by Moath Al-Shammari";
 const R=["متدرب","ميكانيكي","ميكانيكي أول","مشرف","نائب مدير","مدير"];
-const LF=[["name","اسم الموظف",null,null,"name"],["id","الآيدي",null,null,"id"],["rank","الرتبة","select",R,"rank"],["from","من تاريخ","date"],["to","إلى تاريخ","date"],["why","سبب الإجازة","textarea"]];
+const VIO=[
+"التهرب من المحاسبة",
+"التهرب الوظيفي",
+"عدم احترام الزملاء الفنيين أو القيادات أو المشرفين",
+"استخدام خواص الميكانيك للمصلحة الشخصية",
+"إثارة الجدل بالشات العام أو رسائل الميكانيك",
+"التلاعب بالفواتير",
+"استخراج أو استئجار مركبة لغرض حجزها أو تكرار حجز نفس المركبة",
+"الإجرام بوظيفة الميكانيك",
+"دخول غير شرعي أو تلاعب بالعمر",
+"التواجد في مدن أخرى",
+"الخروج من غرفة الموجه دون تسليم جميع المهام الميدانية (الموجه + النائب + الاتصالات)",
+"دخول موجة الرقابة والتفتيش",
+"السجن الرقابي",
+"عدم احترام أفراد القطاعات والمواطنين - التهرب من تنبيهات المشرف",
+"التصديم المتعمد لغرض تعديل المركبة",
+"عدم الجدية بالميدان",
+"تخطي مراجع",
+"تعديل وتزويد المركبات التي تملك إكسسوارات أو إكسترا أسلحة",
+"فحص أو تعديل وتزويد المركبات خارج أوقات الافتتاح",
+"التلاعب في مسارات التعديل والتزويد",
+"مخالفة قوانين التعديل والتزويد (تعديل مركبة بدون توجيه)",
+"مخالفة قوانين التعديل والتزويد",
+"مخالفة قوانين التعديل والتزويد (عدم مراجعة التقرير بعد إرساله)",
+"حيازة سلاح أو ممنوعات",
+"الصفع أو الضرب",
+"الانتداب وقت التوظيف",
+"دخول روم الكادر النسائي",
+"التدخل في الشؤون الإدارية",
+"تعديل الزي الرسمي للقطاع",
+"مخالفة قوانين حجز المركبات",
+"الاعتراض على ترقية أو مخالفة بدون التحقق من اكتمال الشروط",
+"فتح تكت إجازة غير مطابقة للشروط - فتح تكت بعد الانتهاء من الدورة",
+"التأخر في العودة من الإجازة الداخلية - تغيير الوظيفة قبل ابتداء الإجازة الداخلية",
+"تسطيح مركبتين فوق السطحة",
+"التهرب من استلام مهام الموجه أو نائب الموجه أو مركز الاتصالات",
+"إنزال السطحة أثناء القيادة",
+"تخطي مراجع في الراديو",
+"عدم الاستجابة لاستدعاء المشرفين خلال 24 ساعة",
+"عدم أخذ كود 7 والتأفيك",
+"التوجه للأماكن المحظورة دون توجيه",
+"القيادة المتهورة",
+"عدم مطابقة الاسم + الاسم في فايف ام",
+"عبور نداء استغاثة بدون طلب الإذن - التسطيح داخل نداء الاستغاثة",
+"إهمال مركبة",
+"عدم الرد على الراديو أو عدم اتباع توجيهات الموجه أو نائبه أو عدم الالتزام ببروتوكول الراديو",
+"عدم الالتزام بقائمة أسعار الكراج",
+"أخذ كود 7 وعدم الرجوع بعد الوقت المحدد",
+"عدم تسجيل الدخول في الوظيفة",
+"البقاء في روم الكراج",
+"عدم دخول الموجة",
+"إيقاف السطحة في منتصف الطريق لتسطيح المركبات",
+"الكتابة أثناء المنع"
+];
+const dstr=x=>p2(x.getDate())+"/"+p2(x.getMonth()+1)+"/"+x.getFullYear();
+const LIN=[["who","الإجازة لمن؟","select",["فني","مشرف","مكافأة قيادية","إجازة متميز الأسبوع","إجازة تاجر"]],["adr","المخاطَب في الرسالة","select",["المشرف المحترم","الفني المحترم"]],["cid","الكوبي آيدي"],["hrs","المدة (بالساعات)","number"],["bal","الرصيد المتبقي (بالساعات)","number"],["start","وقت بدء الإجازة","time"]];
+const LOUT=[["type","نوع المعاملة","select",["إجازة خارجية","سجلات الموظفين - إجازة خارجية","سجلات الموظفين - كسر الإجازة الخارجية"]],["who","الإجازة لمن؟","select",["فني","مشرف"]],["cid","الكوبي آيدي"],["days","مدة الإجازة (بالأيام)","number"]];
+const xIn=()=>{const h=+$("f_hrs").value,[a,b]=$("f_start").value.split(":");if(!(h>0)||!b)return [["وقت الانتهاء","—"]];const e=new Date();e.setHours(+a,+b+h*60,0,0);return [["وقت الانتهاء",p2(e.getHours())+":"+p2(e.getMinutes())+" - "+dstr(e)]]};
+const xDays=()=>{const n=+$("f_days").value;if(!(n>0))return [["تاريخ الانتهاء","—"]];const e=new Date();e.setDate(e.getDate()+n);return [["تاريخ الانتهاء",dstr(e)]]};
+const xOut=()=>$("f_type").value.includes("كسر")?[]:xDays();
+/* ترتيب الحقل: المفتاح، العنوان، النوع، الخيارات، التعبئة التلقائية، (1 = اختياري، أو دالة = شرط الظهور) */
 const S={
 hire:{n:"التوظيف",i:"ti-user-plus",d:"تقديم طلب انضمام للكراج",t:"طلب توظيف",f:[["name","الاسم الكامل"],["id","الآيدي"],["age","العمر","number"],["phone","رقم الهاتف"],["exp","الخبرات السابقة","textarea"],["why","سبب الانضمام","textarea"]]},
-viol:{n:"المخالفات",i:"ti-alert-triangle",d:"تسجيل مخالفة على موظف",t:"مخالفة موظف",f:[["name","اسم الموظف"],["id","الآيدي"],["rank","الرتبة","select",R],["type","نوع المخالفة","select",["إنذار أول","إنذار ثاني","إنذار ثالث","خصم","إيقاف","فصل"]],["why","سبب المخالفة","textarea"],["by","المسؤول",null,null,"name"]]},
+viol:{n:"المخالفات",i:"ti-alert-triangle",d:"تسجيل مخالفة على موظف",t:"مخالفة موظف",f:[["cid","الكوبي آيدي"],["name","اسم المخالف وكوده"],["warn","رقم الإنذار الوظيفي","select",["شفهي","أول","ثاني","نهائي"]],["vio","المخالفة","select",VIO],["fine","هل يوجد غرامة؟","select",["لا","نعم"]],["amt","قيمة الغرامة","number",null,null,()=>$("f_fine").value==="نعم"],["by","كوبي آيدي المشرف"]]},
 promo:{n:"الترقيات",i:"ti-trending-up",d:"ترقية موظف لرتبة أعلى",t:"ترقية موظف",f:[["name","اسم الموظف"],["id","الآيدي"],["from","من رتبة","select",R],["to","إلى رتبة","select",R],["why","سبب الترقية","textarea"],["by","المسؤول",null,null,"name"]]},
-leave:{n:"الإجازات",i:"ti-calendar-event",d:"إجازة داخلية أو خارجية",sub:{in:{n:"إجازة داخلية",i:"ti-building",d:"طلب إجازة داخلية",t:"طلب إجازة داخلية",f:LF},out:{n:"إجازة خارجية",i:"ti-plane-departure",d:"طلب إجازة خارجية",t:"طلب إجازة خارجية",f:LF}}}
+leave:{n:"الإجازات",i:"ti-calendar-event",d:"إجازة داخلية أو خارجية",sub:{in:{n:"إجازة داخلية",i:"ti-building",d:"إجازة بالساعات",t:"إجازة داخلية",f:LIN,x:xIn},out:{n:"إجازة خارجية",i:"ti-plane-departure",d:"إجازة بالأيام",t:"إجازة خارجية",f:LOUT,x:xOut}}},
+deleg:{n:"الانتدابات",i:"ti-map-pin",d:"انتداب موظف لقطاع آخر",t:"انتداب",f:[["who","الانتداب لـ؟","select",["مشرف","فني"]],["cid","الكوبي آيدي"],["sec","القطاع المنتدب له","select",["أمن الطرق","أمن المنشآت","حرس الحدود","الهلال الأحمر","أمن عام","قوات الطوارئ"]],["days","المدة (بالأيام)","number"]],x:xDays},
+resign:{n:"الاستقالات",i:"ti-door-exit",d:"تسجيل استقالة موظف",t:"استقالة",f:[["who","استقالة لمن؟","select",["مستوى متدرب","مستوى 1","مستوى 2","مستوى 3","مستوى 4","استقالة مشرف من 4-6","تقاعد مستوى 7-9"]],["cid","الكوبي آيدي"],["lvl","رقم المستوى (اختياري)","number",null,null,1],["name","الاسم والكود (كتابة)"],["sign","كوبي آيدي للموافقة/التوقيع"],["link","رابط المخالفة (اختياري)",null,null,null,1]]}
 };
 const $=id=>document.getElementById(id),app=$("app");
 const st={get(k,d){try{const v=localStorage.getItem("amr_"+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("amr_"+k,JSON.stringify(v))}catch(e){}}};
@@ -124,16 +186,18 @@ function showLeave(){const s=S.leave;crumb(s.n,s.i,"الرئيسية / "+s.n,"ho
 function showForm(){const [k,sk]=view.split(":"),s=S[k],d=sk?s.sub[sk]:s;curD=d;
 crumb(d.n,d.i,sk?"الرئيسية / "+s.n+" / "+d.n:"الرئيسية / "+d.n,sk?"leave":"home");
 app.insertAdjacentHTML("beforeend",'<div class="fw"><div class="pn"><h2><i class="ti ti-forms"></i>بيانات النموذج</h2><div class="fg" id="fg"></div></div><div class="pn sticky"><div class="ob"><h2 style="margin:0"><i class="ti ti-file-text"></i>النص الجاهز</h2><label class="tg"><input type="checkbox" id="dc">تنسيق ديسكورد</label></div><pre id="out"></pre><div class="ob" style="margin:14px 0 0"><button class="bt" id="cl"><i class="ti ti-refresh"></i>مسح</button><button class="bt pr" id="cp"><i class="ti ti-copy"></i>نسخ النص</button></div><div class="er" id="er"></div></div></div>');
-const fg=$("fg");d.f.forEach(([fk,l,t,o,au])=>{const w=document.createElement("div");if(t==="textarea")w.style.gridColumn="1 / -1";const lb=document.createElement("label");lb.textContent=l;lb.htmlFor="f_"+fk;let el;if(t==="select"){el=document.createElement("select");o.forEach(x=>{const op=document.createElement("option");op.textContent=x;el.appendChild(op)})}else if(t==="textarea"){el=document.createElement("textarea")}else{el=document.createElement("input");el.type=t||"text"}
-if(t==="date")el.value=today();if(au&&me[au]){el.value=me[au];if(el.value===me[au]){const a=document.createElement("span");a.className="auto";a.textContent="(تلقائي)";lb.appendChild(a)}}
-el.id="f_"+fk;el.dataset.t=t||"";if(au)el.dataset.au=au;el.className="fx";el.addEventListener("input",()=>{el.classList.remove("bad");$("er").textContent="";render(d)});w.append(lb,el);fg.appendChild(w)});
+const fg=$("fg");d.f.forEach(([fk,l,t,o,au,c])=>{const w=document.createElement("div");if(t==="textarea")w.style.gridColumn="1 / -1";const lb=document.createElement("label");lb.textContent=l;lb.htmlFor="f_"+fk;let el;if(t==="select"){el=document.createElement("select");o.forEach(x=>{const op=document.createElement("option");op.textContent=x;el.appendChild(op)})}else if(t==="textarea"){el=document.createElement("textarea")}else{el=document.createElement("input");el.type=t||"text"}
+if(t==="date")el.value=today();if(t==="time"){const n=new Date();el.value=p2(n.getHours())+":"+p2(n.getMinutes())}
+if(au&&me[au]){el.value=me[au];if(el.value===me[au]){const a=document.createElement("span");a.className="auto";a.textContent="(تلقائي)";lb.appendChild(a)}}
+el.id="f_"+fk;el.dataset.t=t||"";if(au)el.dataset.au=au;if(c===1)el.dataset.opt="1";el.className="fx";el.addEventListener("input",()=>{el.classList.remove("bad");$("er").textContent="";render(d)});w.append(lb,el);fg.appendChild(w)});
 $("dc").checked=dc;$("dc").onchange=e=>{dc=e.target.checked;st.set("dc",dc);render(d)};
 $("cl").onclick=()=>go(view);$("cp").onclick=function(){copyText(this)};render(d)}
-function render(d){const vals=[...$("fg").querySelectorAll(".fx")].map((e,i)=>{let v=e.value.trim();if(e.dataset.t==="date"&&v)v=fmt(v);return [d.f[i][1],v||"—"]});const dt=fmt(today());let txt;
+function render(d){const vals=[];$("fg").querySelectorAll(".fx").forEach((e,i)=>{const l=d.f[i][1],c=d.f[i][5],hid=typeof c==="function"&&!c();e.parentNode.hidden=hid;let v=e.value.trim();if(hid||(c===1&&!v))return;if(e.dataset.t==="date"&&v)v=fmt(v);vals.push([l.replace(" (اختياري)",""),v||"—"])});
+if(d.x)vals.push(...d.x());const dt=fmt(today());let txt;
 if(dc){txt="**━━━━━━━━━━━━━━━━━━**\n## "+d.t+"\n**الشؤون الإدارية | "+SITE+" — "+SRV+"**\n\n"+vals.map(([l,v])=>"> **"+l+":** "+v.replace(/\n/g,"\n> ")).join("\n")+"\n\n**التاريخ:** "+dt+"\n**━━━━━━━━━━━━━━━━━━**"}
 else{txt="━━━━━━━━━━━━━━━━\nالشؤون الإدارية | "+SITE+"\n"+SRV+"\n"+d.t+"\n━━━━━━━━━━━━━━━━\n"+vals.map(([l,v])=>l+": "+v).join("\n")+"\nالتاريخ: "+dt+"\n━━━━━━━━━━━━━━━━"}
 $("out").textContent=txt}
-function copyText(b){let miss=0;$("fg").querySelectorAll(".fx").forEach(e=>{if(!e.value.trim()){e.classList.add("bad");miss++}});if(miss){$("er").textContent="عبّ الحقول الناقصة أول ("+miss+")";return}
+function copyText(b){let miss=0;$("fg").querySelectorAll(".fx").forEach(e=>{if(e.parentNode.hidden||e.dataset.opt)return;if(!e.value.trim()){e.classList.add("bad");miss++}});if(miss){$("er").textContent="عبّ الحقول الناقصة أول ("+miss+")";return}
 const f=$("f_from"),t=$("f_to");if(view.startsWith("leave")&&f&&t&&t.value<f.value){t.classList.add("bad");$("er").textContent="تاريخ النهاية لازم يكون بعد تاريخ البداية";return}
 const txt=$("out").textContent,done=()=>{b.innerHTML='<i class="ti ti-check"></i>تم النسخ';setTimeout(()=>b.innerHTML='<i class="ti ti-copy"></i>نسخ النص',1500)};
 const fb=()=>{const x=document.createElement("textarea");x.value=txt;document.body.appendChild(x);x.select();try{document.execCommand("copy");done()}catch(e){$("er").textContent="ما قدرت أنسخ، حدد النص وانسخه يدوي"}x.remove()};
