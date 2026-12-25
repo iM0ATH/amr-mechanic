@@ -69,10 +69,19 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--acc2);outline-offse
 .fg label{display:block;font-size:13px;color:var(--mu);margin-bottom:5px}
 input,select,textarea{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--tx);font-family:inherit;font-size:14px;transition:border-color .15s,box-shadow .15s}
 input[type=time]{color-scheme:dark}
+input[type=checkbox]{width:18px;height:18px;padding:0;accent-color:var(--acc);cursor:pointer}
 input[readonly]{opacity:.65;cursor:not-allowed}
 textarea{min-height:84px;resize:vertical}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px rgba(43,140,255,.15)}
 .bad{border-color:#ff5c5c!important}
+.fg .ck{display:flex;align-items:center;gap:8px}
+.fg .ck label{order:2;margin:0;font-size:14px;color:var(--tx);cursor:pointer}
+.adw{display:flex;gap:6px}
+.adw input{flex:1;min-width:0}
+.adw .bt{padding:8px 12px;flex-shrink:0}
+.cds{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.cd{all:unset;cursor:pointer;direction:ltr;padding:2px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(43,140,255,.12);color:var(--acc2);font-size:13px}
+.cd:hover{border-color:#ff5c5c;color:#ff6b6b}
 .ob{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:14px}
 pre{white-space:pre-wrap;word-break:break-word;background:var(--bg2);border:1px dashed var(--line);border-radius:12px;padding:16px;margin:0;font-family:inherit;font-size:14px;line-height:1.9;max-height:60vh;overflow:auto}
 .er{color:#ff6b6b;font-size:13px;min-height:20px;margin-top:8px}
@@ -171,8 +180,10 @@ return false}
 
 /* ===== التقرير الميداني ===== */
 const PEOPLE=[["lead","قيادة الكراج"],["gen","المشرف العام"],["zone","مشرفين المناطق"],["dir","الموجه"],["vdir","نائب الموجه"],["call","مركز الاتصالات"],["appr","المعتمدين"],["bol","بوليتو"],["san","ساندي"],["los","لوس"],["port","ميناء لوس"]];
-function people(k,plain){const v=val(k).toUpperCase();if(!v)return "لا يوجد";
-const a=v.match(/\d{15,20}|[A-Z]{1,2}\s*-?\s*\d{1,4}/g);
+const RX=/\d{15,20}|[A-Z]{1,2}\s*-?\s*\d{1,4}/g;
+/* الأكواد المضافة + اللي مكتوب في الخانة وما انضاف للحين */
+function people(k,plain){const v=(val(k)+" "+$("a_"+k).value).toUpperCase().trim();if(!v)return "لا يوجد";
+const a=v.match(RX);
 if(!a){warn.push(v);return "لا يوجد"}
 return a.map(x=>{if(/^\d/.test(x))return "<@"+x+">";const c=x.replace(/\s/g,"");if(plain)return c;const id=P.byCode[codeKey(c)];if(!id){warn.push(c);return c}return "<@"+id+">"}).join("\n")}
 const clock=k=>{const [h,m]=val(k).split(":");return m?p2(+h%12||12)+":"+m+"  ( "+(+h<12?"ص":"م")+" )":"—"};
@@ -208,11 +219,21 @@ return ["▬▬▬ ﷽ ▬▬","```diff","","-الموضوع : "+(g?"انذار 
 g?w+"\nثانياً : غرامه مالية قدرها "+V("amt")+" تسلم الى خزينة الكراج```":w+"```","",
 M("cid"),V("name"),"","```","وذلك بسبب : "+V("why")+" ","```","","`اعتماد:` "+M("by"),"","`نسخه إلى : ` "+ROLE].join("\n")};
 
-/* ===== الاستقالات ===== */
+/* ===== الاستقالات والفصل ===== */
 const SUP="استقالة مشرف من 5-9";
 const isSup=()=>val("who")===SUP;
 const isLow=()=>["مستوى متدرب","مستوى 1"].includes(val("who"));
-const oRes=()=>{const lvl=isSup()?V("lvl"):val("who").replace("مستوى ","");
+const isFire=()=>$("f_fire").checked;
+const isFireFine=()=>isFire()&&$("f_ff").checked;
+const oFire=()=>{const g=isFireFine();
+return ["▬▬▬ ﷽ ▬▬","```diff","","-الموضوع : قرار فصل"+(g?" و غرامة مالية":""),"```",
+"```cs","# بعد الاطلاع على نظام المخالفات والعقوبات الصادر من ادارة الكراج قررنا مايلي "," ",
+"اولاً : فصل "+(isSup()?"المشرف":"الفني")+" ادناه من كراج الميكانيك اعتبارا من تاريخه",
+...(g?["ثانياً : غرامه مالية قدرها "+V("amt")+" تسلم الى خزينة الكراج"]:[]),
+(g?"ثالثاً":"ثانياً")+" : على مدير قسم السجلات سحب كوده ورتبه```","",
+M("cid"),V("name"),"","```","وذلك بسبب : "+V("why")+" ","```","","`اعتماد:` "+M("sign"),"","`نسخه إلى : ` "+ROLE].join("\n")};
+const oRes=()=>{if(isFire())return oFire();
+const lvl=isSup()?V("lvl"):val("who").replace("مستوى ","");
 if(isLow()){const tr=lvl==="متدرب";
 return ["▬▬▬ ﷽ ▬▬","```diff","","-الموضوع : قرار انهاء خدمات","```",
 "```cs","# بعد الاطلاع على نظام التوظيف والترقيات وانهاء الخدمة الصادر من إدارة الكراج قررنا مايلي "," ",
@@ -275,7 +296,7 @@ form:{n:"نموذج التوظيف",i:"ti-forms",d:"تسجيل متقدم جدي
 names:{n:"مسميات التوظيف",i:"ti-id",d:"مسماك وقت التوظيف",o:oNames,f:[["dir","التوجيه","select",["مسؤول التوظيف","نائب مسؤول التوظيف","مساعد مسؤول التوظيف",...NUMD]],["no","الرقم","select",["1","2","3","4","5"],hasNum]]}}},
 admin:{n:"الشؤون الإدارية",i:"ti-briefcase",d:"المخالفات والاستقالات والإجازات",h:"اختر القسم",sub:{
 viol:{n:"المخالفات",i:"ti-alert-triangle",d:"تسجيل مخالفة على موظف",o:oVio,f:[["cid","الكوبي آيدي"],["name","اسم المخالف وكوده"],["warn","رقم الإنذار الوظيفي","select",["شفهي","أول","ثاني","نهائي"]],["fine","هل يوجد غرامة؟","select",["لا","نعم"]],["amt","قيمة الغرامة",null,null,isFine],["by","اعتماد (الكوبي آيدي)"],["why","سبب المخالفة","textarea"]]},
-resign:{n:"الاستقالات",i:"ti-door-exit",d:"تسجيل استقالة موظف",o:oRes,f:[["who","استقالة لمن؟","select",["مستوى متدرب","مستوى 1","مستوى 2","مستوى 3","مستوى 4",SUP]],["lvl","رقم المستوى","select",["5","6","7","8","9"],isSup],["cid","الكوبي آيدي"],["name","الاسم والكود (كتابة)"],["sign","اعتماد (الكوبي آيدي)"],["link","رابط الفاتورة",null,null,isLow]]},
+resign:{n:"الاستقالات",i:"ti-door-exit",d:"تسجيل استقالة موظف",o:oRes,f:[["fire","تحويل إلى فصل","check"],["ff","غرامة","check",null,isFire],["who","استقالة لمن؟","select",["مستوى متدرب","مستوى 1","مستوى 2","مستوى 3","مستوى 4",SUP]],["lvl","رقم المستوى","select",["5","6","7","8","9"],()=>isSup()&&!isFire()],["cid","الكوبي آيدي"],["name","الاسم والكود (كتابة)"],["sign","اعتماد (الكوبي آيدي)"],["link","رابط الفاتورة",null,null,()=>isLow()&&!isFire()],["amt","قيمة الغرامة",null,null,isFireFine],["why","سبب الفصل","textarea",null,isFire]]},
 leave:{n:"الإجازات",i:"ti-calendar-event",d:"إجازة داخلية أو خارجية",h:"اختر نوع الإجازة",sub:{
 in:{n:"إجازة داخلية",i:"ti-building",d:"إجازة بالساعات",o:oIn,f:[["who","الإجازة لمن؟","select",["فني","مشرف","مكافأة قيادية","إجازة متميز الأسبوع","إجازة تاجر"]],["adr","المخاطَب في الرسالة","select",["الفني المحترم","المشرف المحترم"]],["cid","الكوبي آيدي"],["hrs","المدة (بالساعات)","number"],["bal","الرصيد المتبقي (بالساعات)"],["start","وقت بدء الإجازة","time"]]},
 out:{n:"إجازة خارجية",i:"ti-plane-departure",d:"إجازة بالأيام أو عودة منها",o:oOut,f:[["type","نوع المعاملة","select",["إجازة خارجية","عودة من إجازة خارجية"]],["who","الإجازة لمن؟","select",["فني","مشرف"]],["cid","الكوبي آيدي"],["days","مدة الإجازة (بالأيام)","number",null,()=>!isBack()]]}}}
@@ -304,16 +325,24 @@ me=P.byId[id];st.set("uid",id);$("meBtn").hidden=false;go("home")};
 $("lgo").onclick=enter;$("lid").onkeydown=e=>{if(e.key==="Enter")enter()}}
 function showHome(){app.innerHTML=hero("هلا "+esc(me.name)+"، اختر القسم اللي تبيه");app.appendChild(grid(Object.keys(S).filter(can).map(k=>[k,S[k]])))}
 function showMenu(x){const s=x.n,v=view;crumb(s.n,s.i,x.path,x.back);app.insertAdjacentHTML("beforeend",'<p class="sub-hint">'+s.h+'</p>');app.appendChild(grid(Object.keys(s.sub).map(k=>[v+":"+k,s.sub[k]])))}
+/* خانة أكواد: كتابة + زر إضافة + الأكواد المضافة تحتها */
+function codesBox(fk,el,d){const box=document.createElement("div"),row=document.createElement("div"),inp=document.createElement("input"),btn=document.createElement("button"),cds=document.createElement("div"),list=[];
+row.className="adw";cds.className="cds";inp.id="a_"+fk;inp.placeholder="G-55";inp.autocomplete="off";
+btn.className="bt pr";btn.title="إضافة";btn.setAttribute("aria-label","إضافة كود");btn.innerHTML='<i class="ti ti-plus"></i>';
+const sync=()=>{el.value=list.join(" ");cds.innerHTML="";list.forEach((c,i)=>{const b=document.createElement("button");b.className="cd";b.title="حذف";b.textContent=c+" ×";b.onclick=()=>{list.splice(i,1);sync()};cds.appendChild(b)});render(d)};
+const add=()=>{const a=inp.value.toUpperCase().match(RX);inp.focus();if(!a)return;a.forEach(x=>{const c=x.replace(/\s/g,"");if(!list.includes(c))list.push(c)});inp.value="";sync()};
+btn.onclick=add;inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();add()}};inp.oninput=()=>render(d);
+row.append(inp,btn);box.append(row,cds);return box}
 function showForm(x){const d=x.n;curD=d;crumb(d.n,d.i,x.path,x.back);
 app.insertAdjacentHTML("beforeend",'<div class="fw"><div class="pn"><h2><i class="ti ti-forms"></i>بيانات النموذج</h2><div class="fg" id="fg"></div></div><div class="pn sticky"><h2><i class="ti ti-file-text"></i>النص الجاهز</h2><pre id="out"></pre><div class="ob"><button class="bt" id="cl"><i class="ti ti-refresh"></i>مسح</button><button class="bt pr" id="cp"><i class="ti ti-copy"></i>نسخ النص</button></div><div class="er" id="er"></div></div></div>');
-const fg=$("fg");d.f.forEach(([fk,l,t,o,c])=>{const w=document.createElement("div");if(t==="textarea")w.style.gridColumn="1 / -1";
-const lb=document.createElement("label");lb.textContent=l;lb.htmlFor="f_"+fk;let el;
+const fg=$("fg");d.f.forEach(([fk,l,t,o,c])=>{const w=document.createElement("div");if(t==="textarea")w.style.gridColumn="1 / -1";if(t==="check")w.className="ck";
+const lb=document.createElement("label");lb.textContent=l;lb.htmlFor=(t==="codes"?"a_":"f_")+fk;let el;
 if(t==="select"){el=document.createElement("select");(typeof o==="function"?o():o).forEach(q=>{const op=document.createElement("option");op.value=q;op.textContent=q||"اختر...";el.appendChild(op)})}
 else if(t==="textarea")el=document.createElement("textarea");
-else{el=document.createElement("input");el.type=t==="number"||t==="time"?t:"text";if(t==="codes")el.placeholder="G-55 G-60"}
+else{el=document.createElement("input");el.type=t==="number"||t==="time"?t:t==="check"?"checkbox":t==="codes"?"hidden":"text"}
 if(t==="time"){const n=new Date();el.value=p2(n.getHours())+":"+p2(n.getMinutes())}
 el.id="f_"+fk;if(c===1)el.dataset.opt="1";el.className="fx";
-el.addEventListener("input",()=>{el.classList.remove("bad");render(d)});w.append(lb,el);fg.appendChild(w)});
+el.addEventListener("input",()=>{el.classList.remove("bad");render(d)});w.append(lb,el);if(t==="codes")w.append(codesBox(fk,el,d));fg.appendChild(w)});
 $("cl").onclick=()=>go(view);$("cp").onclick=function(){copyText(this)};render(d)}
 function render(d){d.f.forEach(([k,,,,c])=>{if(typeof c==="function")$("f_"+k).parentNode.hidden=!c()});
 warn=[];$("out").textContent=d.o();
