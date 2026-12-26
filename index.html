@@ -250,6 +250,7 @@ if(k==="field"||k==="title")return true;
 if(me.kind==="approved")return false;
 if(k==="watch")return me.lvl>=5;
 if(k==="deleg")return true;
+if(k==="chief")return !!myRole();
 if(k==="hr")return me.lvl>=5||me.hr;
 if(k==="admin"||k==="appoint")return me.lvl>=7||me.adm;
 return false}
@@ -421,6 +422,15 @@ LINE,"",M("cid"),who1(),"",LINE,"",...SIGN_BATCH,"",...SIGN_BOSS,"","`نسخه �
 const oOne=()=>{syncLv();const m=val("mode");return m===MOVE?oMove():m===EXT?(val("kind")===E_APP?oApp():oAdm()):oHireOne()};
 const oneName=()=>isExt()?val("kind"):val("mode")||"توظيف عادي";
 
+/* ===== قيادات الميكانيك: التعاميم ===== */
+const oCirc=()=>["▬▬▬ ﷽ ▬▬▬","","***```diff","","تعميم تنظيم عمل ( "+V("num")+" )","```***",
+"***```diff","","- الموضوع : "+V("subj"),"```***","",
+"***```diff","","تنويه : "+V("body"),"","```***","",
+"**`جهلك بالقوانين لا يعفيك من العقوبة.`**","",
+...(me.id===BOSS_ID?[]:["***`توقيع : `***",myTag(),myRole(),""]),
+"***`إعتماد : `***","<@"+BOSS_ID+">","<@&"+BOSS_ROLE+">","",
+"***`للعلم و الإحاطة :`***",ROLE_COPY].join("\n");
+
 /* ===== الأقسام =====
 ترتيب الحقل: المفتاح، العنوان، النوع، الخيارات، (1 = اختياري، أو دالة = شرط الظهور) */
 const S={
@@ -437,6 +447,9 @@ resign:{n:"الاستقالات",i:"ti-door-exit",d:"تسجيل استقالة �
 leave:{n:"الإجازات",i:"ti-calendar-event",d:"إجازة داخلية أو خارجية",h:"اختر نوع الإجازة",sub:{
 in:{n:"إجازة داخلية",i:"ti-building",d:"إجازة بالساعات",o:oIn,f:[["who","الإجازة لمن؟","select",["فني","مشرف"]],["kind","نوع الإجازة","select",["عادية","مكافأة قيادية","إجازة متميز الأسبوع","إجازة تاجر"]],["cid","الكوبي آيدي"],["hrs","المدة (بالساعات)","number"],["bal","الرصيد المتبقي (بالساعات)"],["date","تاريخ بدء الإجازة","date"],["start","وقت بدء الإجازة","time"]]},
 out:{n:"إجازة خارجية",i:"ti-plane-departure",d:"إجازة بالأيام أو عودة منها",o:oOut,f:[["type","نوع المعاملة","select",["إجازة خارجية","عودة من إجازة خارجية"]],["who","الإجازة لمن؟","select",["فني","مشرف"]],["cid","الكوبي آيدي"],["days","مدة الإجازة (بالأيام)","number",null,()=>!isBack()]]}}}
+}},
+chief:{n:"قيادات الميكانيك",i:"ti-crown",d:"خاص بقيادة الكراج",h:"اختر القسم",sub:{
+circ:{n:"التعاميم",i:"ti-speakerphone",d:"كتابة تعميم جديد",o:oCirc,f:[["num","رقم التعميم","number"],["subj","موضوع التعميم"],["body","نص التعميم (بدون كلمة تنويه)","textarea"]]}
 }},
 appoint:{n:"التعيين والترقيات",i:"ti-trending-up",d:"ترقية أو تعيين",h:"اختر القسم",sub:{
 promo:{n:"الترقيات",i:"ti-trending-up",d:"ترقية عادية أو استثنائية",o:oPromo,log:()=>val("ptype"),f:[["ptype","نوع الترقية","select",["ترقية عادية","ترقية استثنائية"]],["from","من مستوى","select",LV],["to","إلى مستوى","select",LV],["ids","الكوبي آيدي (كل آيدي بسطر)","textarea"],["why","سبب الترقية","textarea",null,isExc]]},
@@ -473,7 +486,7 @@ me=P.byId[id];st.set("uid",id);go("home")};
 $("lgo").onclick=enter;$("lid").onkeydown=e=>{if(e.key==="Enter")enter()}}
 function showHome(){const box=(l,v)=>'<div><small>'+l+'</small>'+v+'</div>';
 app.innerHTML='<section class="ban"><div><h1>'+esc(me.name)+'</h1><span class="id">الآيدي: '+esc(me.id)+'</span></div>'+logo("lmd")+'</section><section class="sts">'+box("المستوى",'<b>'+esc(me.rank)+'</b>')+box("الكود",'<b dir="ltr">'+esc(me.code)+'</b>')+box("الساعة",'<b id="clk"></b>')+box("التاريخ",'<b id="day"></b>')+'</section><section class="gps" id="gps"></section>';
-const gs=[["الميدان","ti-tool",["field","watch","title","deleg"].filter(can).flatMap(k=>leaves(k,S[k]))],...["hr","admin","appoint"].filter(can).map(k=>[S[k].n,S[k].i,leaves(k,S[k])])];
+const gs=[["الميدان","ti-tool",["field","watch","title","deleg"].filter(can).flatMap(k=>leaves(k,S[k]))],...["hr","admin","chief","appoint"].filter(can).map(k=>[S[k].n,S[k].i,leaves(k,S[k])])];
 gs.forEach(([n,i,ls])=>{const c=document.createElement("div"),g=document.createElement("div");c.className="gp";c.innerHTML='<h2><i class="ti '+i+'"></i>'+n+'</h2>';g.className="lks";
 ls.forEach(([k,s])=>{const b=document.createElement("button");b.className="lk";b.innerHTML='<i class="ti '+s.i+'"></i>'+s.n;b.onclick=()=>go(k);g.appendChild(b)});c.appendChild(g);$("gps").appendChild(c)});tick()}
 function showMenu(x){const s=x.n,v=view,g=document.createElement("div");crumb(s.n,s.i,x.path,x.back);app.insertAdjacentHTML("beforeend",'<p class="sub-hint">'+s.h+'</p>');g.className="tl";
