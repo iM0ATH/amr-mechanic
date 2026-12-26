@@ -248,6 +248,7 @@ async function loadSheet(){const [a,b]=await Promise.all([getTab(TAB_STAFF),getT
 function can(k){if(!me)return false;
 if(k==="field"||k==="title")return true;
 if(me.kind==="approved")return false;
+if(k==="watch")return me.lvl>=5;
 if(k==="deleg")return true;
 if(k==="hr")return me.lvl>=5||me.hr;
 if(k==="admin"||k==="appoint")return me.lvl>=7||me.adm;
@@ -284,7 +285,12 @@ const clock=k=>{const [h,m]=val(k).split(":");return m?p2(+h%12||12)+":"+m+"  ( 
 const oField=()=>["تم استلام التقرير الميداني لـكراج الميكانيك","","تقرير رقم ( "+V("num")+" )","","من الساعه "+clock("t1"),"حتى الساعه "+clock("t2"),"",
 ...PEOPLE.flatMap(([k,l])=>[l+" : "+people(k,k==="lead"),""]),
 "خدمات الاسطول :","عدد / "+p2(val("fleet")||0)].join("\n");
-
+/* ===== تقارير الإشراف ===== */
+const WATCH=[["lead","قيادة الكراج"],["gen","الاشراف العام"],["zone","اشراف المناطق"],["room","المشرف المتواجد بروم الكراج"],["dir","الموجه الميداني"],["vdir","نائب الموجه"],["call","مركز الاتصالات"],["port","فني الميناء"],["appr","لاعب معتمد"]];
+const oWatch=()=>["**تم استلام تقرير الإشراف لـكراج الميكانيك**","","تقرير رقم ( "+V("num")+" )","","من الساعه "+clock("t1"),"حتى الساعه "+clock("t2"),"",
+...WATCH.flatMap(([k,l])=>[l+" : "+people(k),""]),
+"تقرير الفني : "+V("tech"),"","رابط تسليم التقرير : "+V("link")].join("\n");
+  
 /* ===== المسمى الميداني ===== */
 const T_FNI="فني",T_ZONE="اشراف منطقه",T_GEN="اشراف عام";
 const oTitle=()=>me.name+" | "+me.code+" | "+(val("rank")===T_FNI?V("d1"):val("rank")===T_ZONE?V("d2"):T_GEN);
@@ -419,6 +425,7 @@ const oneName=()=>isExt()?val("kind"):val("mode")||"توظيف عادي";
 ترتيب الحقل: المفتاح، العنوان، النوع، الخيارات، (1 = اختياري، أو دالة = شرط الظهور) */
 const S={
 field:{n:"التقرير الميداني",i:"ti-clipboard-text",d:"كتابة التقرير الميداني",o:oField,f:[["num","رقم التقرير","number"],["t1","من الساعة","time"],["t2","حتى الساعة","time"],...PEOPLE.map(([k,l])=>[k,l,"codes",null,1]),["fleet","خدمات الاسطول (العدد)","number",null,1]]},
+  watch:{n:"تقارير الإشراف",i:"ti-clipboard-check",d:"كتابة تقرير الإشراف",o:oWatch,f:[["num","رقم التقرير","number"],["link","رابط تسليم التقرير"],["tech","رابط تقرير الفني"],["t1","من الساعة","time"],["t2","حتى الساعة","time"],...WATCH.map(([k,l])=>[k,l,"codes",null,1])]},
 title:{n:"المسمى الميداني",i:"ti-id-badge-2",d:"مسماك حسب التوجيه",o:oTitle,f:[["rank","الرتبة","select",()=>me.lvl>=5?[T_FNI,T_ZONE,T_GEN]:[T_FNI]],["d1","التوجيه الخاص بك","select",["لوس","ساندي","بوليتو","فني ميناء","الموجه الميداني","نائب الموجه الميداني","مركز الإتصالات"],()=>val("rank")===T_FNI],["d2","التوجيه الخاص بك","select",["اشراف منطقة لوس","اشراف منطقة ساندي","اشراف منطقة بوليتو","اشراف منطقة بوليتو + ساندي"],()=>val("rank")===T_ZONE]]},
 deleg:{n:"الانتدابات",i:"ti-map-pin",d:"انتداب موظف لقطاع آخر",o:oDel,f:[["who","الانتداب لـ؟","select",["فني","مشرف"]],["cid","الكوبي آيدي"],["sec","القطاع المنتدب له","select",["أمن المنشآت","الهلال الأحمر","الأمن العام"]],["days","المدة (بالأيام)","number"]]},
 hr:{n:"شؤون التوظيف",i:"ti-user-plus",d:"نموذج ومسميات التوظيف",h:"اختر القسم",sub:{
@@ -466,7 +473,7 @@ me=P.byId[id];st.set("uid",id);go("home")};
 $("lgo").onclick=enter;$("lid").onkeydown=e=>{if(e.key==="Enter")enter()}}
 function showHome(){const box=(l,v)=>'<div><small>'+l+'</small>'+v+'</div>';
 app.innerHTML='<section class="ban"><div><small>هلا</small><h1>'+esc(me.name)+'</h1><span class="id">الآيدي: '+esc(me.id)+'</span></div>'+logo("lmd")+'</section><section class="sts">'+box("المستوى",'<b>'+esc(me.rank)+'</b>')+box("الكود",'<b dir="ltr">'+esc(me.code)+'</b>')+box("الساعة",'<b id="clk"></b>')+box("التاريخ",'<b id="day"></b>')+'</section><section class="gps" id="gps"></section>';
-const gs=[["الميدان","ti-tool",["field","title","deleg"].filter(can).flatMap(k=>leaves(k,S[k]))],...["hr","admin","appoint"].filter(can).map(k=>[S[k].n,S[k].i,leaves(k,S[k])])];
+const gs=[["الميدان","ti-tool",["field","watch","title","deleg"].filter(can).flatMap(k=>leaves(k,S[k]))],...["hr","admin","appoint"].filter(can).map(k=>[S[k].n,S[k].i,leaves(k,S[k])])];
 gs.forEach(([n,i,ls])=>{const c=document.createElement("div"),g=document.createElement("div");c.className="gp";c.innerHTML='<h2><i class="ti '+i+'"></i>'+n+'</h2>';g.className="lks";
 ls.forEach(([k,s])=>{const b=document.createElement("button");b.className="lk";b.innerHTML='<i class="ti '+s.i+'"></i>'+s.n;b.onclick=()=>go(k);g.appendChild(b)});c.appendChild(g);$("gps").appendChild(c)});tick()}
 function showMenu(x){const s=x.n,v=view,g=document.createElement("div");crumb(s.n,s.i,x.path,x.back);app.insertAdjacentHTML("beforeend",'<p class="sub-hint">'+s.h+'</p>');g.className="tl";
