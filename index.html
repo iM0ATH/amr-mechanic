@@ -486,7 +486,7 @@ const b=d.querySelector("button");b.onclick=()=>putClip(e.x,()=>flash(b),()=>{d.
 if(a.length){const b=document.createElement("button");b.className="bt";b.innerHTML='<i class="ti ti-trash"></i>مسح السجل';b.onclick=()=>{if(confirm("تبي تمسح السجل كامل؟")){st.set(lKey(),[]);go("log")}};app.appendChild(b)}}
 /* خانة أكواد: كتابة + زر إضافة + الأكواد المضافة تحتها */
 function codesBox(fk,el,d,dr){const box=document.createElement("div"),row=document.createElement("div"),inp=document.createElement("input"),btn=document.createElement("button"),cds=document.createElement("div"),list=el.value.split(" ").filter(Boolean);
-row.className="adw";cds.className="cds";inp.id="a_"+fk;inp.placeholder="G-55";inp.autocomplete="off";inp.value=dr["a_"+fk]||"";
+row.className="adw";cds.className="cds";inp.id="a_"+fk;inp.placeholder="G-004";inp.autocomplete="off";inp.value=dr["a_"+fk]||"";
 btn.className="bt pr";btn.title="إضافة";btn.setAttribute("aria-label","إضافة كود");btn.innerHTML='<i class="ti ti-plus"></i>';
 const draw=()=>{el.value=list.join(" ");cds.innerHTML="";list.forEach((c,i)=>{const b=document.createElement("button");b.className="cd";b.title="حذف";b.textContent=c+" ×";b.onclick=()=>{list.splice(i,1);sync()};cds.appendChild(b)})};
 const sync=()=>{draw();render(d);saveDraft()};
