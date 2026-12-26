@@ -498,6 +498,7 @@ function segBox(el,opts,d){const box=document.createElement("div");box.className
 const draw=()=>{box.innerHTML="";opts.forEach(q=>{const b=document.createElement("button"),on=el.value===q;b.className="bt"+(on?" pr":"");b.setAttribute("aria-pressed",on);b.textContent=q;b.onclick=()=>{el.value=on?"":q;draw();render(d);saveDraft()};box.appendChild(b)})};
 draw();return box}
 function setTab(raw){st.set("raw",raw);$("out").hidden=!raw;$("dc").hidden=raw;$("tR").classList.toggle("pr",raw);$("tP").classList.toggle("pr",!raw)}
+const PH={"الاسم كامل":"مثال: معاذ الشمري","اسم المخالف وكوده":"مثال: معاذ الشمري G-004","الاسم والكود (كتابة)":"مثال: معاذ الشمري G-004","كود الشخص":"مثال: G-004","اسم الشخص":"مثال: معاذ الشمري"};
 function showForm(x){const d=x.n,saved=loadDraft(),dr=saved||{};crumb(d.n,d.i,x.path,x.back);
 app.insertAdjacentHTML("beforeend",'<div class="fw"><div class="pn"><h2><i class="ti ti-forms"></i>بيانات النموذج</h2>'+(saved?'<p class="sub-hint">رجعنا لك المسودة المحفوظة. اضغط "مسح" إذا تبي تبدأ من جديد.</p>':'')+'<div class="fg" id="fg"></div></div><div class="pn sticky"><h2><i class="ti ti-file-text"></i>النص الجاهز</h2><div class="tabs"><button class="bt" id="tP">معاينة</button><button class="bt" id="tR">النص الخام</button></div><div class="dc" id="dc"></div><pre id="out"></pre><div class="ob"><button class="bt" id="cl"><i class="ti ti-refresh"></i>مسح</button><button class="bt pr" id="cp">'+CP+'</button></div><div class="er" id="er"></div></div></div>');
 const fg=$("fg");d.f.forEach(([fk,l,t,o,c])=>{const w=document.createElement("div");if(t==="textarea"||t==="seg")w.style.gridColumn="1 / -1";if(t==="check")w.className="ck";
@@ -507,7 +508,7 @@ else if(t==="textarea")el=document.createElement("textarea");
 else{el=document.createElement("input");el.type=t==="number"||t==="time"||t==="date"?t:t==="check"?"checkbox":t==="codes"||t==="seg"?"hidden":"text"}
 if(t==="time"){const n=new Date();el.value=p2(n.getHours())+":"+p2(n.getMinutes())}
 el.id="f_"+fk;if(el.id in dr){if(t==="check")el.checked=dr[el.id];else el.value=dr[el.id]}
-if(c===1)el.dataset.opt="1";el.className="fx";
+if(c===1)el.dataset.opt="1";if(PH[l])el.placeholder=PH[l];el.className="fx";
 el.addEventListener("input",()=>{el.classList.remove("bad");render(d)});w.append(lb,el);
 if(t==="codes")w.append(codesBox(fk,el,d,dr));if(t==="seg")w.append(segBox(el,o,d));fg.appendChild(w)});
 fg.addEventListener("input",saveDraft);
