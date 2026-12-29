@@ -457,7 +457,18 @@ one:{n:"التعيين",i:"ti-user-check",d:"توظيف شخص أو نقل رت�
 batch:{n:"تعيين دفعة جديدة",i:"ti-users-plus",d:"قرار تعيين دفعة",o:oBatch,f:[["num","رقم الدفعة","number"],["ids","آيديات أفراد الدفعة (كل آيدي بسطر)","textarea"]]}
 }}
 };
-
+  
+/* ===== معادلة الرتب (داخل التعيين) ===== */
+const EQ="معادلة رتب";
+const oEq=()=>["▬▬▬ ﷽ ▬▬▬","","***```diff","","الموضوع: معادلة رتب","```***",
+"***```diff","","-بعد الاطلاع على نظام معادلة الرتب الصادر من قبل قيادة كراج الميكانيك الموقره قررنا مايلي ","```***","",
+"***```diff","","اولا : معادلة رتبة المذكور ادناه بمستوى ( "+V("lvl")+" )"+duty(val("lvl")," وتسليمه مهام ","إ"),"","```***",
+LN,"",M("cid"),"",LN,"",WISH,"",LN,"","***`إعتماد : `***",...[myTag(),myRole()].filter(Boolean).map(x=>"*"+x+"*"),"",LN,"","***`نسخة إلى`***",ROLE_COPY].join("\n");
+{const q=S.appoint.sub.one,old=q.o;
+q.o=()=>{if(val("mode")!==EQ)return old();syncLv();return oEq()};
+q.f.find(x=>x[0]==="mode")[3].push(EQ);
+q.f.forEach(x=>{if(x[0]==="code"||x[0]==="name")x[4]=()=>notExt()&&val("mode")!==EQ})}
+  
 /* ===== المسودة والسجل ===== */
 const dKey=()=>"draft_"+me.id+"_"+view;
 const dropDraft=()=>{try{localStorage.removeItem("amr_"+dKey())}catch(e){}};
